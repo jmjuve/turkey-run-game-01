@@ -10,13 +10,19 @@ const START_SECONDS = 5;
 const PLAY_SECONDS = 24;
 const END_LIMIT_SECONDS = 600;
 /** How far ahead, in px, the autopilot looks for a ground obstacle it must jump. */
-const JUMP_LOOKAHEAD = 260;
 
 function autopilot(state, careless) {
   const p = state.player;
   const pcx = p.x + p.width / 2;
-  let move = 0;
+  // The yard scrolls faster as levels rise; time the jump so the obstacle passes under
+  // mid-flight instead of meeting the turkey on the way down.
+  const scroll = 300 + 20 * (state.level - 1);
+  const jumpAt = scroll * (careless ? 0.3 : 0.55);
+  // Cruise mid-field: hugging the right wall leaves no room to see (or jump) what spawns.
+  // Steer right to rebuild the gap when the farmer is closing in.
+  let move = state.gap < 25 ? 1 : pcx < 460 ? 1 : pcx > 640 ? -1 : 0;
   let jump = false;
+  let dash = false;
   let nearestGround = null;
   let nearestKnife = null;
   let nearestCorn = null;
@@ -30,22 +36,32 @@ function autopilot(state, careless) {
       if (nearestCorn === null || item.x < nearestCorn.x) nearestCorn = item;
       continue;
     }
-    if (item.x + item.width < p.x || item.x > p.x + JUMP_LOOKAHEAD + 120) continue;
+    if (item.x + item.width < p.x || item.x > p.x + jumpAt + 160) continue;
     if (nearestGround === null || item.x < nearestGround.x) nearestGround = item;
   }
-  if (nearestGround && nearestGround.x - (p.x + p.width) < (careless ? 110 : JUMP_LOOKAHEAD) && p.grounded) jump = true;
-  // Dodge a falling knife: step away from where it will land.
+  // A knife falling right over the jump path: steer clear first, jump a beat later —
+  // unless the ground obstacle is already on top of us, in which case jump anyway.
+  const knifeOverhead =
+    nearestKnife && nearestKnife.y > 0 && Math.abs(nearestKnife.x + nearestKnife.width / 2 - pcx) < 110;
+  if (nearestGround && p.grounded) {
+    const dist = nearestGround.x - (p.x + p.width);
+    if (dist < jumpAt && (!knifeOverhead || dist < 130)) jump = true;
+  }
+  // Dodge a falling knife: step away from where it will land — but only when it is close
+  // overhead, and never into a ground obstacle.
   if (nearestKnife && nearestKnife.y > -40 && nearestKnife.y < p.y - 40) {
     const kx = nearestKnife.x + nearestKnife.width / 2;
-    if (Math.abs(kx - pcx) < 110) move = kx > pcx ? -1 : 1;
+    if (Math.abs(kx - pcx) < 80) move = kx > pcx ? -1 : 1;
   }
-  // Otherwise drift toward the nearest corn.
-  if (move === 0 && nearestCorn) {
+  // Drift toward nearby corn, but never left for it while a knife is overhead.
+  if (nearestCorn && !nearestKnife) {
     const ccx = nearestCorn.x + nearestCorn.width / 2;
     if (ccx > pcx + 30) move = 1;
-    else if (ccx < pcx - 30) move = -1;
+    else if (ccx < pcx - 30 && ccx > pcx - 220) move = -1;
   }
-  return { move, jump, dash: false };
+  // Dash for breathing room when the farmer is close and the dash is ready.
+  if (!careless && state.gap < 18 && p.dashCooldown <= 0) dash = true;
+  return { move, jump, dash };
 }
 
 /**
@@ -67,7 +83,7 @@ export function stageShot(name, world) {
     if (events & EVENT_OVER) break;
     if (events & EVENT_ESCAPED) break;
   }
-  if (world.state.escaped) return { screen: SCREEN_ESCAPED, best: world.state.score };
-  if (world.state.caught) return { screen: SCREEN_OVER, best: world.state.score };
-  return { screen: SCREEN_PLAY, best: world.state.score };
+  if (world.state.escaped) return { screen: SCREEN_ESCAPED, best: Math.floor(world.state.score) };
+  if (world.state.caught) return { screen: SCREEN_OVER, best: Math.floor(world.state.score) };
+  return { screen: SCREEN_PLAY, best: Math.floor(world.state.score) };
 }

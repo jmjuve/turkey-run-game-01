@@ -55,7 +55,7 @@ function runShot(name) {
   const scene = stageShot(name, world);
   let painted = 0;
   function paint() {
-    renderer.draw(world.state, scene.screen, scene.best, 3.2);
+    renderer.draw(world.state, scene.screen, scene.best, 3.0);
     painted += 1;
     if (painted < 2) requestAnimationFrame(paint);
     else window.__shotReady = true;
@@ -86,15 +86,15 @@ function runGame() {
   function finishRun(escaped) {
     screen = escaped ? SCREEN_ESCAPED : SCREEN_OVER;
     if (world.state.score > best) {
-      best = world.state.score;
+      best = Math.floor(world.state.score);
       saveBest(best);
     }
     if (escaped) {
       sound.escaped();
-      announce(`Escaped! Score ${world.state.score}. Best ${best}.`);
+      announce(`Escaped! Score ${Math.floor(world.state.score)}. Best ${best}.`);
     } else {
       sound.caught();
-      announce(`Caught. Score ${world.state.score}. Best ${best}.`);
+      announce(`Caught. Score ${Math.floor(world.state.score)}. Best ${best}.`);
     }
   }
 

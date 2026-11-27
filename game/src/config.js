@@ -11,7 +11,7 @@ export const PLAYER = {
   /** Horizontal steering speed (the turkey runs across the yard). */
   speed: 520,
   /** Jump take-off velocity; gravity pulls back down. */
-  jumpVelocity: 760,
+  jumpVelocity: 830,
   gravity: 2100,
   invulnerable: 1.6,
   /** Dash: burst speed, seconds of invulnerability, cooldown seconds. */
@@ -29,10 +29,10 @@ export const ESCAPE_DISTANCE = 1000;
 export const FARMER = {
   startGap: 42,
   /** Metres per second the farmer gains on a turkey standing still. */
-  gainRate: 2.6,
-  gainPerLevel: 0.3,
+  gainRate: 1.4,
+  gainPerLevel: 0.25,
   /** Gap lost when the turkey is hit, and gained per corn / dash. */
-  hitLoss: 9,
+  hitLoss: 7,
   cornGain: 2,
   dashGain: 4,
   /** How close the farmer may get before the warning flashes. */
@@ -44,22 +44,22 @@ export const OVEN = {
   height: 108,
   /** Metres of distance between oven spawns at level 1 (shrinks with level). */
   spacing: 240,
-  spacingScale: 0.9,
-  minSpacing: 110,
+  spacingScale: 0.93,
+  minSpacing: 130,
 };
 
-export const FENCE = { width: 74, height: 52, spacing: 170, spacingScale: 0.92, minSpacing: 90 };
+export const FENCE = { width: 74, height: 52, spacing: 170, spacingScale: 0.94, minSpacing: 110 };
 
 export const KNIFE = {
   width: 26,
   height: 64,
   /** Falling speed; faster as levels rise. */
   speed: 300,
-  speedPerLevel: 34,
+  speedPerLevel: 26,
   /** Metres of distance between knife drops at level 1. */
   spacing: 120,
-  spacingScale: 0.9,
-  minSpacing: 55,
+  spacingScale: 0.93,
+  minSpacing: 70,
 };
 
 export const CORN = {
@@ -73,10 +73,10 @@ export const CORN = {
 export const FEATHER = { size: 26, spacing: 420, spacingScale: 0.95, minSpacing: 260 };
 
 /** Seconds of play per level is distance-based: a level every 150 m, up to level 10. */
-export const LEVEL = { metres: 150, max: 10 };
+export const LEVEL = { metres: 180, max: 10 };
 
 /** How fast the yard scrolls past at level 1 (px/s); grows with level. */
-export const SCROLL = { base: 300, perLevel: 26 };
+export const SCROLL = { base: 300, perLevel: 20 };
 
 /** How many world objects can exist at once; pools are allocated once, at boot. */
 export const POOL_SIZE = 96;

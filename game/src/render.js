@@ -462,7 +462,7 @@ export function createRenderer(canvas) {
     ctx.fillStyle = PALETTE.text;
     ctx.textAlign = 'left';
     ctx.font = 'bold 24px ' + FONT;
-    ctx.fillText(`SCORE  ${state.score}`, 34, 42);
+    ctx.fillText(`SCORE  ${Math.floor(state.score)}`, 34, 42);
     ctx.font = '20px ' + FONT;
     ctx.fillStyle = PALETTE.muted;
     ctx.fillText(`${Math.floor(state.distance)} m  ·  LEVEL ${state.level}`, 34, 66);
@@ -545,7 +545,7 @@ export function createRenderer(canvas) {
     if (best > 0) {
       ctx.fillStyle = '#ffd23c';
       ctx.font = 'bold 20px ' + FONT;
-      ctx.fillText(`BEST SCORE: ${best}`, 640, 512 - 8);
+      ctx.fillText(`BEST SCORE: ${Math.floor(best)}`, 640, 512 - 8);
     }
     ctx.textAlign = 'left';
   }
@@ -585,10 +585,10 @@ export function createRenderer(canvas) {
     ctx.fillText(cause, 640, 252);
     ctx.fillStyle = '#ffd23c';
     ctx.font = 'bold 30px ' + FONT;
-    ctx.fillText(`SCORE ${state.score}  ·  ${Math.floor(state.distance)} m`, 640, 312);
+    ctx.fillText(`SCORE ${Math.floor(state.score)}  ·  ${Math.floor(state.distance)} m`, 640, 312);
     ctx.fillStyle = PALETTE.muted;
     ctx.font = '20px ' + FONT;
-    ctx.fillText(`Best score: ${best}`, 640, 348);
+    ctx.fillText(`Best score: ${Math.floor(best)}`, 640, 348);
     ctx.fillStyle = PALETTE.text;
     ctx.font = 'bold 24px ' + FONT;
     ctx.fillText('PRESS SPACE OR CLICK TO TRY AGAIN', 640, 420);
@@ -612,10 +612,10 @@ export function createRenderer(canvas) {
     ctx.fillText('No turkey dinner this Thanksgiving!', 640, 286);
     ctx.fillStyle = '#ffd23c';
     ctx.font = 'bold 30px ' + FONT;
-    ctx.fillText(`SCORE ${state.score}  ·  +500 ESCAPE BONUS`, 640, 342);
+    ctx.fillText(`SCORE ${Math.floor(state.score)}  ·  +500 ESCAPE BONUS`, 640, 342);
     ctx.fillStyle = PALETTE.muted;
     ctx.font = '20px ' + FONT;
-    ctx.fillText(`Best score: ${best}`, 640, 378);
+    ctx.fillText(`Best score: ${Math.floor(best)}`, 640, 378);
     ctx.fillStyle = PALETTE.text;
     ctx.font = 'bold 24px ' + FONT;
     ctx.fillText('PRESS SPACE OR CLICK TO RUN AGAIN', 640, 448);

@@ -184,6 +184,7 @@ export function createWorld(random) {
       player.dashTime = PLAYER.dashTime;
       player.dashCooldown = PLAYER.dashCooldown;
       player.invulnerable = Math.max(player.invulnerable, PLAYER.dashTime + 0.15);
+      if (!harmless) state.gap = Math.min(90, state.gap + FARMER.dashGain);
       events |= EVENT_DASH;
       burst(player.x, player.y + player.height / 2, 0, 10, 260);
     }
@@ -211,9 +212,10 @@ export function createWorld(random) {
     state.distance += metres;
     state.scrollX += scroll * dt;
     if (!harmless) state.score += metres;
-    // The farmer gains whenever the turkey is not pulling away: standing still or steering
-    // left lets him close in; running right, corn and dashes push him back.
-    const pull = move > 0 ? 1.6 : move < 0 ? -2.4 : 0;
+    // The farmer gains whenever the turkey is not pulling away: steering left lets him
+    // close in fast; cruising holds the gap (the turkey is still running); sprinting right
+    // pulls away. Higher levels drain the gap faster whatever you do.
+    const pull = move > 0 ? 2.0 : move < 0 ? -2.4 : 1.4;
     const gain = FARMER.gainRate + FARMER.gainPerLevel * (state.level - 1) - pull;
     if (!harmless) state.gap = Math.max(0, Math.min(90, state.gap - gain * dt));
 
@@ -265,7 +267,14 @@ export function createWorld(random) {
           continue;
         }
       }
-      if (harmless || !overlaps(item, player)) continue;
+      if (harmless) continue;
+      // Forgiving hitboxes: ovens and fences collide on a box shrunk 12 px each side and
+      // 10 px off the top, so a jump that visually clears one is never punished for a pixel.
+      const box =
+        item.kind === KIND_OVEN || item.kind === KIND_FENCE
+          ? { x: item.x + 12, y: item.y + 10, width: item.width - 24, height: item.height - 10 }
+          : item;
+      if (!overlaps(box, player)) continue;
       if (item.kind === KIND_CORN) {
         item.active = false;
         state.score += CORN.points;
@@ -321,7 +330,6 @@ export function createWorld(random) {
         events |= EVENT_ESCAPED;
       }
     }
-    state.score = Math.floor(state.score);
     return events;
   }
 
